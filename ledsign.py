@@ -8,7 +8,7 @@ import struct, sys, zlib
 
 # 5x7 font, each glyph = 7 rows of 5 bits
 FONT = {
- 'A': [0b01110,0b10001,0b10001,0b11111,0b10001,0b10001,0b10001],
+ 'A': [0b00100,0b01010,0b10001,0b10001,0b11111,0b10001,0b10001],
  'B': [0b11110,0b10001,0b10001,0b11110,0b10001,0b10001,0b11110],
  'C': [0b01110,0b10001,0b10000,0b10000,0b10000,0b10001,0b01110],
  'D': [0b11100,0b10010,0b10001,0b10001,0b10001,0b10010,0b11100],
@@ -79,7 +79,7 @@ def led(px, cx, cy, r, on, alpha=False):
                     px[yy][xx] = col
 
 
-def render(text, pad=2, alpha=False):
+def render(text, pad=3, alpha=False):
     text = text.upper()
     glyphs = [FONT.get(c, FONT['?']) for c in text]
     gw = (CELL - 1) * PITCH            # glyph width, dot to dot
