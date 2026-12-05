@@ -22,10 +22,20 @@ px = ledsign.sign("LAST TRAIN")
 # ... flatten rows to RGB bytes, Image.frombytes('RGB', (w, h), buf)
 ```
 
+## spacing
+
+Fixed after buddy pointed out the first render had letters spread too far apart: `PITCH` is now
+the distance between dot centres, `LED_R = PITCH//2 - 1` so the dots nearly touch, and
+`LETTER_GAP` is exactly one dot. Render at a bigger `PITCH` for a bigger sign (22 for the
+start-screen title).
+
 ## files
 
 - `last-train-sign.png` — the still. amber on near-black, thin rule at the bottom.
 - `last-train-sign.gif` — same sign scrolling one pixel column at a time, 336 frames.
+- `title-sign.png` — the big one, now the scrolling start-screen title in
+  [buddylist/last-train](https://github.com/buddylist/last-train) (two copies side by side in a
+  flex track so `translateX(-50%)` loops seamlessly; honours prefers-reduced-motion).
 - `lore-0217.png`, `lore-fridge.png`, `lore-hi.png` — the usual suspect messages.
 
 The 5x7 font is missing some letters on purpose; anything unknown renders as `?`, which felt

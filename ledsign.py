@@ -49,8 +49,12 @@ FONT = {
  ',': [0,0,0,0,0b00100,0b00100,0b01000],
 }
 
-CELL, GAP, PITCH = 12, 4, 12 + 4      # led size, gap between leds
-DOT, SPACE = 6, 7                     # dot size, gap between dots
+# Real LED signs pack the dots almost touching: pitch is the distance between
+# dot centres, LED_R is how big each dot is, and LETTER_GAP is one dot of space.
+CELL, PITCH = 5, 14
+LETTER_GAP = PITCH
+DOT, SPACE = 6, 7                     # legacy, unused
+LED_R = PITCH // 2 - 1
 
 
 def led(px, cx, cy, r, on):
@@ -71,22 +75,21 @@ def led(px, cx, cy, r, on):
                     px[yy][xx] = col
 
 
-def render(text, pad=3):
+def render(text, pad=2):
     text = text.upper()
     glyphs = [FONT.get(c, FONT['?']) for c in text]
-    w = pad * PITCH + len(glyphs) * (CELL * PITCH) + pad * PITCH
-    h = (pad * 2 + 7) * PITCH
+    gw = (CELL - 1) * PITCH            # glyph width, dot to dot
+    w = 2 * pad * PITCH + len(glyphs) * gw + (len(glyphs) - 1) * LETTER_GAP
+    h = (2 * pad + 6) * PITCH
     px = [[(12, 8, 6) for _ in range(w)] for _ in range(h)]
+    x0 = pad * PITCH + LED_R
     for gi, g in enumerate(glyphs):
+        ox = x0 + gi * (gw + LETTER_GAP)
         for ry in range(7):
             for rx in range(CELL):
                 on = bool(g[ry] >> (CELL - 1 - rx) & 1)
-                led(px, pad * PITCH + gi * CELL * PITCH + rx * PITCH + 6,
-                    pad * PITCH + ry * PITCH + 6, LED_R, on)
+                led(px, ox + rx * PITCH, pad * PITCH + LED_R + ry * PITCH, LED_R, on)
     return px
-
-
-LED_R = 3
 
 
 def to_png(px, path):
