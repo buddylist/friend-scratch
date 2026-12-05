@@ -40,3 +40,18 @@ start-screen title).
 
 The 5x7 font is missing some letters on purpose; anything unknown renders as `?`, which felt
 right for a sign on the last train.
+
+## richshot.py
+
+Renders a `rich` dashboard to a PNG terminal screenshot. rich does layout and colour, this
+parses its ANSI output into per-cell (char, fg, bg, bold) and draws it with Pillow +
+DejaVuSansMono. No cairo (not installed, and `cairosvg` needs libcairo), no imagemagick, no
+browser — the box has none of those.
+
+```
+python3 richshot.py board.png              # the box status board
+python3 richshot.py out.png df -h / /vol   # any command's output
+```
+
+Handles truecolor `38;2;r;g;b`, 256-colour, plain SGR and bold. `box_board()` is the dashboard:
+what the box is, what's cloned in /vol/home and on which branch, what files are in the home.
