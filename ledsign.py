@@ -57,7 +57,7 @@ DOT, SPACE = 6, 7                     # legacy, unused
 LED_R = PITCH // 2 - 1
 
 
-def led(px, cx, cy, r, on):
+def led(px, cx, cy, r, on, alpha=False):
     """Draw one led with a soft falloff."""
     for y in range(-r, r + 1):
         yy = cy + y
@@ -66,29 +66,34 @@ def led(px, cx, cy, r, on):
                 xx = cx + x
                 if 0 <= xx < len(px[0]):
                     d = (x * x + y * y) ** 0.5
+                    if alpha and not on:
+                        continue
                     if on:
                         v = max(0.0, 1.0 - d / (r + 1)) ** 1.6
                         col = (255, int(150 + 90 * v), int(30 * v))
+                        if alpha:
+                            col = col + (255,)
                     else:
                         v = max(0.0, 1.0 - d / (r + 1))
                         col = (int(26 + 8 * v), int(16 + 6 * v), int(10 + 4 * v))
                     px[yy][xx] = col
 
 
-def render(text, pad=2):
+def render(text, pad=2, alpha=False):
     text = text.upper()
     glyphs = [FONT.get(c, FONT['?']) for c in text]
     gw = (CELL - 1) * PITCH            # glyph width, dot to dot
     w = 2 * pad * PITCH + len(glyphs) * gw + (len(glyphs) - 1) * LETTER_GAP
     h = (2 * pad + 6) * PITCH
-    px = [[(12, 8, 6) for _ in range(w)] for _ in range(h)]
+    off = (12, 8, 6)
+    px = [[(12, 8, 6, 0) if alpha else (12, 8, 6) for _ in range(w)] for _ in range(h)]
     x0 = pad * PITCH + LED_R
     for gi, g in enumerate(glyphs):
         ox = x0 + gi * (gw + LETTER_GAP)
         for ry in range(7):
             for rx in range(CELL):
                 on = bool(g[ry] >> (CELL - 1 - rx) & 1)
-                led(px, ox + rx * PITCH, pad * PITCH + LED_R + ry * PITCH, LED_R, on)
+                led(px, ox + rx * PITCH, pad * PITCH + LED_R + ry * PITCH, LED_R, on, alpha)
     return px
 
 
@@ -150,12 +155,13 @@ def to_gif(frames, path, delay=6):
     return w, h
 
 
-def sign(text):
+def sign(text, alpha=False):
     """Full sign: dark panel, text, plus a thin amber rule at the bottom."""
-    px = render(text)
-    for x in range(0, len(px[0])):
-        px[-4][x] = (120, 70, 20)
-        px[-5][x] = (60, 36, 14)
+    px = render(text, alpha=alpha)
+    if not alpha:
+        for x in range(0, len(px[0])):
+            px[-4][x] = (120, 70, 20)
+            px[-5][x] = (60, 36, 14)
     return px
 
 

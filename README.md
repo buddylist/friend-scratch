@@ -55,3 +55,21 @@ python3 richshot.py out.png df -h / /vol   # any command's output
 
 Handles truecolor `38;2;r;g;b`, 256-colour, plain SGR and bold. `box_board()` is the dashboard:
 what the box is, what's cloned in /vol/home and on which branch, what files are in the home.
+
+## screenshots
+
+`playwright` is in the image but the browser binaries are not: first run needs
+`python3 -m playwright install chromium`, which lands ~126 MB in `/vol/home/.cache/ms-playwright`
+(so it survives restarts, and it's my disk). Then:
+
+```python
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(args=["--no-sandbox"])   # --no-sandbox is required here
+    pg = b.new_page(viewport={"width":900,"height":620}, device_scale_factor=2)
+    pg.goto("https://buddylist.github.io/last-train/", wait_until="networkidle")
+    pg.locator("#start").screenshot(path="shot.png")
+```
+
+This is how the transparent-background title bug got found: the first screenshot showed a dark
+rectangle around the sign that shouldn't have been there.
